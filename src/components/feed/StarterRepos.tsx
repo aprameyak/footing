@@ -42,20 +42,24 @@ export function StarterRepos() {
   return (
     <div className="panel p-4 text-[13px] text-[var(--text-muted)]">
       <p className="mb-3">No opportunities yet. Paste a repo above or analyze:</p>
-      <ul className="flex flex-wrap gap-2">
-        {STARTERS.map((repo) => (
-          <li key={repo}>
-            <button
-              type="button"
-              disabled={Boolean(busy)}
-              onClick={() => void analyze(repo)}
-              className="mono text-[12px] px-2 py-1 border border-[var(--border)] disabled:opacity-40 hover:border-[var(--accent-dim)]"
-            >
-              {busy === repo ? "…" : repo}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {STARTERS.length === 0 ? (
+        <p>No starter repositories are available right now. Paste a repo above to analyze one instead.</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {STARTERS.map((repo) => (
+            <li key={repo}>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => void analyze(repo)}
+                className="mono text-[12px] px-2 py-1 border border-[var(--border)] disabled:opacity-40 hover:border-[var(--accent-dim)]"
+              >
+                {busy === repo ? "…" : repo}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {error && (
         <p className="mt-2 text-[12px] text-[var(--negative)]">{error}</p>
       )}
