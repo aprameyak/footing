@@ -14,6 +14,19 @@ export function StarterRepos() {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
+
+  async function copySlug(repo: string) {
+    setCopyError(null);
+    try {
+      await navigator.clipboard.writeText(repo);
+      setCopied(repo);
+      window.setTimeout(() => setCopied((current) => (current === repo ? null : current)), 1500);
+    } catch {
+      setCopyError("Could not copy that repository name.");
+    }
+  }
 
   async function analyze(repo: string) {
     setBusy(repo);
@@ -47,7 +60,7 @@ export function StarterRepos() {
       ) : (
         <ul className="flex flex-wrap gap-2">
           {STARTERS.map((repo) => (
-            <li key={repo}>
+            <li key={repo} className="flex items-center gap-1">
               <button
                 type="button"
                 disabled={Boolean(busy)}
@@ -56,12 +69,23 @@ export function StarterRepos() {
               >
                 {busy === repo ? "…" : repo}
               </button>
+              <button
+                type="button"
+                onClick={() => void copySlug(repo)}
+                className="text-[11px] px-2 py-1 border border-[var(--border)]"
+                aria-label={`Copy ${repo}`}
+              >
+                {copied === repo ? "Copied!" : "Copy"}
+              </button>
             </li>
           ))}
         </ul>
       )}
       {error && (
         <p className="mt-2 text-[12px] text-[var(--negative)]">{error}</p>
+      )}
+      {copyError && (
+        <p className="mt-2 text-[12px] text-[var(--negative)]">{copyError}</p>
       )}
     </div>
   );
