@@ -245,13 +245,24 @@ export function scoreOpportunity(
 
   for (const goal of profile.learningGoals) {
     const terms = expandTerms([goal]);
-    if (terms.some((t) => blob.includes(t))) {
+    const topicOrLanguage = [...signals.languages, ...signals.topics, ...signals.labels].some((value) =>
+      terms.some((term) => norm(value).includes(term) || term.includes(norm(value)))
+    );
+    if (topicOrLanguage || terms.some((t) => blob.includes(t))) {
       reasons.push({
         polarity: "+",
-        reason: `${goal} matches learning goal`,
-        weight: 6,
+        reason: `Learning goal: ${goal} matches this issue's topics or languages`,
+        weight: 7,
       });
-      score += 16;
+      score += 18;
+      if (topicOrLanguage) {
+        reasons.push({
+          polarity: "+",
+          reason: `Learning goal bonus for ${goal}`,
+          weight: 4,
+        });
+        score += 8;
+      }
     }
   }
 
