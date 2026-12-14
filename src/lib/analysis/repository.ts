@@ -144,6 +144,34 @@ export function analyzeRepositoryReadiness(input: {
   const setupDocumented =
     setupChecklist.filter((c) => !c.inferred).length > 0 ||
     /getting started|development setup|local development|installation/i.test(allText);
+
+  const customScriptNames = [...new Set(allText.match(/\b(?:test:[\w:-]+|test-[\w:-]+|verify|check:ci|ci:test)\b/g) || [])];
+  for (const name of customScriptNames) {
+    if (verifyChecklist.some((item) => item.label.includes(name))) continue;
+    verifyChecklist.push({
+      label: `Run ${name}`,
+      source: docs[0]?.path || "package.json",
+      confidence: "medium",
+      inferred: true,
+    });
+  }
+  if (verifyChecklist.length === 0 && /makefile|\bmake\s+(?:test|check|verify)\b/i.test(allText)) {
+    verifyChecklist.push({
+      label: "Run make test",
+      source: "Makefile",
+      confidence: "medium",
+      inferred: true,
+    });
+  }
+  if (verifyChecklist.length === 0 && /\bturbo(?:\.json)?\b|\bnx\b/i.test(allText)) {
+    verifyChecklist.push({
+      label: "Run the repository verify pipeline",
+      source: docs[0]?.path || null,
+      confidence: "low",
+      inferred: true,
+    });
+  }
+
   const testInstructionsFound =
     verifyChecklist.length > 0 || /npm test|pnpm test|yarn test|pytest|cargo test/i.test(allText);
 
