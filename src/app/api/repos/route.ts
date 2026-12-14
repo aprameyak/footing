@@ -12,6 +12,24 @@ import { prisma } from "@/lib/db/prisma";
 import { toJson } from "@/lib/utils/json";
 import { z } from "zod";
 
+const INGEST_TIMEOUT_MS = 25000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("INGEST_TIMEOUT")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+}
+
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -39,18 +57,34 @@ export async function POST(req: Request) {
     );
   }
 
-  const token = await getGithubToken(session.user.id);
+  const userId = session.user.id;
+  const input = body.data.input;
+  const target = parsed;
+  const token = await getGithubToken(userId);
 
   try {
+    return await withTimeout(analyzeInput(), INGEST_TIMEOUT_MS);
+  } catch (e) {
+    if (e instanceof Error && e.message === "INGEST_TIMEOUT") {
+      return NextResponse.json(
+        { error: "Repository analysis timed out. Try again with a smaller repository.", code: "timeout" },
+        { status: 504 }
+      );
+    }
+    const message = e instanceof Error ? e.message : "Failed to analyze";
+    return NextResponse.json({ error: message }, { status: 502 });
+  }
+
+  async function analyzeInput() {
     let repositoryId: string;
     let fullName: string;
     let focusOpportunityId: string | null = null;
 
-    if (parsed.kind === "issue") {
+    if (target.kind === "issue") {
       const single = await ingestSingleIssue(
-        parsed.owner,
-        parsed.repo,
-        parsed.number,
+        target.owner,
+        target.repo,
+        target.number,
         token
       );
       repositoryId = single.repository.id;
@@ -58,13 +92,13 @@ export async function POST(req: Request) {
       focusOpportunityId = single.opportunity.id;
       await deepenOpportunityAnalysis(
         focusOpportunityId,
-        session.user.id,
+        userId,
         token
       );
     } else {
       const { repository } = await ingestRepository(
-        parsed.owner,
-        parsed.repo,
+        target.owner,
+        target.repo,
         token
       );
       repositoryId = repository.id;
@@ -74,12 +108,12 @@ export async function POST(req: Request) {
     await prisma.userRepositoryInterest.upsert({
       where: {
         userId_fullName: {
-          userId: session.user.id,
+          userId: userId,
           fullName,
         },
       },
       create: {
-        userId: session.user.id,
+        userId: userId,
         fullName,
         repositoryId,
       },
@@ -87,16 +121,16 @@ export async function POST(req: Request) {
     });
 
     const ranked = await rankOpportunitiesForUser(
-      session.user.id,
+      userId,
       repositoryId
     );
 
     await prisma.recommendationEvent.create({
       data: {
-        userId: session.user.id,
+        userId: userId,
         opportunityId: focusOpportunityId,
         event: "repo_analyzed",
-        metadata: { fullName, input: body.data.input },
+        metadata: { fullName, input: input },
       },
     });
 
@@ -131,8 +165,5 @@ export async function POST(req: Request) {
         })),
       })
     );
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "Failed to analyze";
-    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

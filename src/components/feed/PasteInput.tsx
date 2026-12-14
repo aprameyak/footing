@@ -14,11 +14,15 @@ export function PasteInput() {
     setLoading(true);
     setError(null);
     try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 30000);
       const res = await fetch("/api/repos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ input }),
+        signal: controller.signal,
       });
+      window.clearTimeout(timer);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
       if (data.focusOpportunityId) {
@@ -28,7 +32,11 @@ export function PasteInput() {
         router.refresh();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to analyze");
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Repository analysis timed out. Try again.");
+      } else {
+        setError(err instanceof Error ? err.message : "Failed to analyze");
+      }
     } finally {
       setLoading(false);
     }
@@ -54,6 +62,13 @@ export function PasteInput() {
           {loading ? "Analyzing…" : "Analyze"}
         </button>
       </div>
+      {loading && (
+        <div className="mt-3 space-y-2" aria-live="polite" aria-busy="true">
+          <div className="h-3 w-2/3 bg-[var(--bg-elevated)] animate-pulse" />
+          <div className="h-3 w-1/2 bg-[var(--bg-elevated)] animate-pulse" />
+          <p className="text-[12px] text-[var(--text-faint)]">Analyzing repository…</p>
+        </div>
+      )}
       {error && (
         <p className="mt-2 text-[12px] text-[var(--negative)]">{error}</p>
       )}
