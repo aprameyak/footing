@@ -13,7 +13,13 @@ footing helps newer contributors find open-source issues they can realistically 
 ## Features
 
 - Matching (`src/lib/matching/engine.ts`): rule-based scoring on language, topic, and label overlap, issue recency, assignees, linked PRs, comment count, archived status, setup friction, and estimated complexity, weighted by your challenge preference.
-- Repository readiness (`src/lib/analysis/repository.ts`): detects CONTRIBUTING docs, documented setup and test instructions, issue templates, recent activity and external PRs, CLA requirements, and AI policies, and extracts shell commands from fenced code blocks into checklists that link back to the source file.
+- Repository readiness (`src/lib/analysis/repository.ts`): detects CONTRIBUTING docs, documented setup and test instructions, issue templates, recent activity and external PRs, CLA requirements, and AI policies, and extracts shell commands from fenced code blocks into checklists that link back to the source file. When a repository has no CONTRIBUTING file or no clear test script, footing still builds a fallback checklist: fork and clone steps are inferred, setup commands found in the README are kept, and custom names such as `test:ci`, `verify`, `make test`, or a turbo pipeline become inferred verify items. Inferred items are labeled as inferred so you can tell them from commands copied out of the docs.
+
+## Missing setup docs
+
+If a repository has little documentation, the setup checklist still starts with the inferred fork and clone steps. Commands found in fenced blocks are added when they exist. If no test command is documented, check the inferred verify items and the linked source file before treating them as required.
+
+For a repo with only a short README and `npm install`, expect an install step plus inferred fork and clone items, and an inferred verify step only when a custom test script or Makefile target is mentioned. You can edit the workspace checklist after it is created if a step does not apply.
 - Issue analysis (`src/lib/analysis/issue.ts`): heuristic classification of issue type, code change size, codebase context, and concept complexity, plus suggested relevant paths from the repo tree.
 - "I'm stuck" help (`src/lib/analysis/stuck.ts`): fixed guidance for ten blocker categories, such as "Repo won't run", "Tests are failing", and "Maintainer requested changes".
 - Saved and hidden opportunities, a search page with label filters (good first issue, help wanted), a contributions list, and a profile.
