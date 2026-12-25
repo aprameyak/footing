@@ -44,11 +44,12 @@ export function PasteInput() {
 
   return (
     <form onSubmit={onSubmit} className="mb-6">
-      <label className="block text-[12px] text-[var(--text-faint)] mb-1.5">
+      <label htmlFor="repo-input" className="block text-[12px] text-[var(--text-faint)] mb-1.5">
         Paste a GitHub repo or issue
       </label>
       <div className="flex gap-2">
         <input
+          id="repo-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="owner/repo or github.com/owner/repo/issues/123"
