@@ -114,20 +114,22 @@ export default function InvestigatePage({
 
   async function save() {
     if (!id) return;
-    await fetch(`/api/opportunities/${id}`, {
+    const res = await fetch(`/api/opportunities/${id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "save" }),
     });
+    if (!res.ok) return alert("Could not save.");
   }
 
   async function hide() {
     if (!id) return;
-    await fetch(`/api/opportunities/${id}`, {
+    const res = await fetch(`/api/opportunities/${id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "hide", reason: "not_interested" }),
     });
+    if (!res.ok) return alert("Could not hide.");
     router.push("/feed");
   }
 
