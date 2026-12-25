@@ -82,7 +82,7 @@ export function Workspace({ data }: { data: ContributionPayload }) {
 
   async function setStageRemote(next: string, complete?: boolean) {
     setStage(next);
-    await fetch("/api/contributions", {
+    const res = await fetch("/api/contributions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -92,6 +92,7 @@ export function Workspace({ data }: { data: ContributionPayload }) {
         complete,
       }),
     });
+    if (!res.ok) setMessage("Could not save the stage.");
   }
 
   async function toggleItem(item: ChecklistItem) {
@@ -99,7 +100,7 @@ export function Workspace({ data }: { data: ContributionPayload }) {
     setItems((prev) =>
       prev.map((i) => (i.id === item.id ? { ...i, checked } : i))
     );
-    await fetch("/api/contributions", {
+    const res = await fetch("/api/contributions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -108,6 +109,12 @@ export function Workspace({ data }: { data: ContributionPayload }) {
         checked,
       }),
     });
+    if (!res.ok) {
+      setItems((prev) =>
+        prev.map((i) => (i.id === item.id ? { ...i, checked: !checked } : i))
+      );
+      setMessage("Could not save the checklist.");
+    }
   }
 
   async function submitStuck() {
@@ -144,7 +151,7 @@ export function Workspace({ data }: { data: ContributionPayload }) {
   }
 
   async function abandon(reason: string) {
-    await fetch("/api/contributions", {
+    const res = await fetch("/api/contributions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -153,6 +160,7 @@ export function Workspace({ data }: { data: ContributionPayload }) {
         reason,
       }),
     });
+    if (!res.ok) return setMessage("Could not abandon the contribution.");
     router.push("/contributions");
     router.refresh();
   }
