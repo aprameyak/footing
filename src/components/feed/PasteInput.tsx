@@ -2,12 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { parseGitHubInput } from "@/lib/utils/github-parse";
 
 export function PasteInput() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const invalid = input.trim() !== "" && !parseGitHubInput(input);
+
+  function clear() {
+    setInput("");
+    setError(null);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -52,9 +59,23 @@ export function PasteInput() {
           id="repo-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") clear();
+          }}
+          aria-invalid={invalid}
           placeholder="owner/repo or github.com/owner/repo/issues/123"
           className="flex-1 bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[13px] mono text-[var(--text)] outline-none focus:border-[var(--accent-dim)]"
         />
+        {input && (
+          <button
+            type="button"
+            onClick={clear}
+            aria-label="Clear"
+            className="px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]"
+          >
+            ✕
+          </button>
+        )}
         <button
           type="submit"
           disabled={loading || !input.trim()}
@@ -63,6 +84,9 @@ export function PasteInput() {
           {loading ? "Analyzing…" : "Analyze"}
         </button>
       </div>
+      {invalid && (
+        <p className="mt-2 text-[12px] text-[var(--text-faint)]">Use owner/repo or a GitHub URL.</p>
+      )}
       {loading && (
         <div className="mt-3 space-y-2" aria-live="polite" aria-busy="true">
           <div className="h-3 w-2/3 bg-[var(--bg-elevated)] animate-pulse" />
