@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { parseGitHubInput } from "@/lib/utils/github-parse";
 
 export function PasteInput() {
@@ -9,11 +9,13 @@ export function PasteInput() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
   const invalid = input.trim() !== "" && !parseGitHubInput(input);
 
   function clear() {
     setInput("");
     setError(null);
+    inputRef.current?.focus();
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -57,12 +59,14 @@ export function PasteInput() {
       <div className="flex gap-2">
         <input
           id="repo-input"
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Escape") clear();
           }}
           aria-invalid={invalid}
+          aria-describedby="repo-hint"
           placeholder="owner/repo or github.com/owner/repo/issues/123"
           className="flex-1 bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[13px] mono text-[var(--text)] outline-none focus:border-[var(--accent-dim)]"
         />
@@ -84,9 +88,9 @@ export function PasteInput() {
           {loading ? "Analyzing…" : "Analyze"}
         </button>
       </div>
-      {invalid && (
-        <p className="mt-2 text-[12px] text-[var(--text-faint)]">Use owner/repo or a GitHub URL.</p>
-      )}
+      <p id="repo-hint" role="status" className="mt-2 text-[12px] text-[var(--text-muted)] empty:mt-0">
+        {invalid ? "Use owner/repo or a GitHub URL." : ""}
+      </p>
       {loading && (
         <div className="mt-3 space-y-2" aria-live="polite" aria-busy="true">
           <div className="h-3 w-2/3 bg-[var(--bg-elevated)] animate-pulse" />
