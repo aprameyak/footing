@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { parseGitHubInput } from "@/lib/utils/github-parse";
 
-export function PasteInput() {
-  const [input, setInput] = useState("");
+export function PasteInput({ initial = "" }: { initial?: string }) {
+  const [input, setInput] = useState(initial);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -68,7 +68,7 @@ export function PasteInput() {
           aria-invalid={invalid}
           aria-describedby="repo-hint"
           placeholder="owner/repo or github.com/owner/repo/issues/123"
-          className="flex-1 bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[13px] mono text-[var(--text)] outline-none focus:border-[var(--accent-dim)]"
+          className="min-w-0 flex-1 bg-[var(--bg)] border border-[var(--border)] px-3 py-2 text-[13px] mono text-[var(--text)] outline-none focus:border-[var(--accent-dim)]"
         />
         {input && (
           <button

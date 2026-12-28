@@ -15,9 +15,9 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "footing — realistic open-source contributions",
+  title: "OSSX · Open source dashboard",
   description:
-    "Find approachable open-source work and get through setup, investigation, and your first useful PR.",
+    "Find open-source issues, track contributions and triage repositories.",
 };
 
 export default function RootLayout({

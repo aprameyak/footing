@@ -1,24 +1,33 @@
-# footing
+# OSSX
 
-footing helps newer contributors find open-source issues they can realistically finish, then walks them from reading the issue to opening a pull request. It reads a repository through the GitHub API, scores its open issues against your skills and goals, and turns the repo's own docs into setup and verification checklists.
+OSSX brings contribution workspaces and maintainer triage into one dashboard. It helps developers find open-source issues they can realistically finish, then walks them from reading the issue to opening a pull request. It reads a repository through the GitHub API, scores its open issues against your skills and goals, and turns the repo's own docs into setup and verification checklists.
 
 ## How you use it
 
 1. Sign in with GitHub (or the local dev login) and fill in onboarding: what you work with, what you want to learn, what kinds of software interest you, repos you like, and a challenge preference (comfortable, stretch, or challenge).
 2. On the feed, paste `owner/repo` or a full issue URL such as `github.com/owner/repo/issues/123`, or pick a starter repo such as `vercel/next.js` or `withastro/astro`.
-3. footing ingests the repo and its open issues, ranks them for you, and lists the reasons for each match, both for and against.
+3. OSSX ingests the repo and its open issues, ranks them for you, and lists the reasons for each match, both for and against.
 4. Open an issue to investigate it: a summary, what the maintainer asked for, difficulty estimates with an explanation, viability signals, suggested files to start from, and reproduce steps. Inferred items are labeled as inferred.
 5. Start a contribution to get a workspace with seven stages: understand, setup, reproduce, investigate, implement, verify, submit.
 
 ## Features
 
 - Matching (`src/lib/matching/engine.ts`): rule-based scoring on language, topic, and label overlap, issue recency, assignees, linked PRs, comment count, archived status, setup friction, and estimated complexity, weighted by your challenge preference.
-- Repository readiness (`src/lib/analysis/repository.ts`): detects CONTRIBUTING docs, documented setup and test instructions, issue templates, recent activity and external PRs, CLA requirements, and AI policies, and extracts shell commands from fenced code blocks into checklists that link back to the source file. When a repository has no CONTRIBUTING file or no clear test script, footing still builds a fallback checklist: fork and clone steps are inferred, setup commands found in the README are kept, and custom names such as `test:ci`, `verify`, `make test`, or a turbo pipeline become inferred verify items. Inferred items are labeled as inferred so you can tell them from commands copied out of the docs.
+- Repository readiness (`src/lib/analysis/repository.ts`): detects CONTRIBUTING docs, documented setup and test instructions, issue templates, recent activity and external PRs, CLA requirements, and AI policies, and extracts shell commands from fenced code blocks into checklists that link back to the source file. When a repository has no CONTRIBUTING file or no clear test script, OSSX still builds a fallback checklist: fork and clone steps are inferred, setup commands found in the README are kept, and custom names such as `test:ci`, `verify`, `make test`, or a turbo pipeline become inferred verify items. Inferred items are labeled as inferred so you can tell them from commands copied out of the docs.
 - Issue analysis (`src/lib/analysis/issue.ts`): heuristic classification of issue type, code change size, codebase context, and concept complexity, plus suggested relevant paths from the repo tree.
 - "I'm stuck" help (`src/lib/analysis/stuck.ts`): fixed guidance for ten blocker categories, such as "Repo won't run", "Tests are failing", and "Maintainer requested changes".
 - Saved and hidden opportunities, a search page with label filters (good first issue, help wanted), a contributions list, and a profile.
 
-All analysis is deterministic code over GitHub data. footing does not call an LLM.
+Issue matching is deterministic. Only the optional issue drafting tool uses Gemini.
+
+## Maintain repositories
+
+Start at `/dashboard` and open **Repository triage**. Sign in with GitHub to rank public repositories by outstanding work, response time, dependency alerts and activity. Local dev accounts see a sample queue. Watch or snooze a repository, inspect its score history, or open it in Find issues. Contributor preferences are optional for maintainers.
+
+- Normal sign-in requests profile and email access. Triage offers a separate authorization step for organization membership, public issue creation and security alerts. Publishing an issue requires confirmation.
+- Set `GEMINI_API_KEY` for issue drafting, or `RESEND_API_KEY` and `RESEND_FROM` for optional digest emails.
+- See [GitHub App setup](CONTRIBUTING.md#setup) for installation access. Badges remain available at `/api/badge/OWNER/REPO`.
+- Existing Footing installations can keep their PostgreSQL database and OAuth callback. The contributor schema is unchanged. Watchlists, snoozes and history use the original OSS-X browser keys on the same origin.
 
 ## Missing setup docs
 
@@ -54,7 +63,7 @@ Environment variables (see `.env.example`):
 - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`: GitHub OAuth app (scopes `read:user user:email`)
 - `GITHUB_TOKEN`: optional, raises the GitHub API rate limit
 
-Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio`. There is no test suite yet.
+Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm db:studio`. Run `pnpm check` for the full test, lint, type and build checks.
 
 ## How it works
 
@@ -65,7 +74,7 @@ Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`, `pnpm 
 
 ## Contributing
 
-Issues and pull requests are welcome. CI runs `pnpm lint`, `pnpm typecheck`, and `pnpm build`; run the same three commands before opening a PR.
+Issues and pull requests are welcome. Run `pnpm check` before opening a PR.
 
 ## License
 

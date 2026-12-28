@@ -15,10 +15,9 @@ export function LoginForm({
 
   return (
     <div className="max-w-md mx-auto mt-24 px-4">
-      <h1 className="text-[20px] font-medium tracking-tight">footing</h1>
+      <h1 className="text-[20px] font-medium tracking-tight">OSSX</h1>
       <p className="mt-2 text-[13px] text-[var(--text-muted)] leading-relaxed">
-        Find realistic open-source work and get through setup, investigation,
-        and a useful PR.
+        Find an issue, pick up a contribution or check on the repositories you maintain.
       </p>
 
       <div className="mt-8 space-y-3">
@@ -26,7 +25,7 @@ export function LoginForm({
           <div className="space-y-2">
             <button
               type="button"
-              onClick={() => signIn("github", { callbackUrl: "/feed" })}
+              onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
               className="w-full px-3 py-2.5 text-[13px] border border-[var(--border)] bg-[var(--bg-elevated)]"
             >
               Continue with GitHub
@@ -56,7 +55,7 @@ export function LoginForm({
                   setLoading(true);
                   await signIn("dev-login", {
                     login,
-                    callbackUrl: "/feed",
+                    callbackUrl: "/dashboard",
                   });
                   setLoading(false);
                 }}

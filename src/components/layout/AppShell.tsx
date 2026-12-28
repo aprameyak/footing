@@ -1,81 +1,39 @@
 import Link from "next/link";
 import { auth, signOut } from "@/lib/auth";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Navigation } from "./Navigation";
 
-const NAV = [
-  { href: "/feed", label: "Feed" },
-  { href: "/search", label: "Search" },
-  { href: "/saved", label: "Saved" },
-  { href: "/contributions", label: "Contributions" },
-  { href: "/profile", label: "Profile" },
-];
-
-export async function AppShell({
-  children,
-  context,
-}: {
+export async function AppShell({ children, context }: {
   children: React.ReactNode;
   context?: React.ReactNode;
 }) {
   const session = await auth();
-
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[200px_1fr_300px]">
-      <aside className="border-b lg:border-b-0 lg:border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-5">
-        <Link href="/feed" className="block mb-6 no-underline">
-          <div className="text-[15px] font-medium tracking-tight text-[var(--text)]">
-            footing
-          </div>
-          <div className="text-[11px] text-[var(--text-faint)] mt-0.5">
-            open-source contribution guide
-          </div>
-        </Link>
-        <nav className="flex lg:flex-col gap-1 overflow-x-auto">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="px-2 py-1.5 text-[13px] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg)] rounded-sm no-underline whitespace-nowrap"
-            >
-              {item.label}
+    <div className="min-h-screen lg:grid lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside className="border-b lg:border-b-0 lg:border-r bg-[var(--bg-panel)]">
+        <div className="lg:sticky lg:top-0 flex flex-col px-4 py-4 lg:min-h-screen gap-5">
+          <div className="flex items-center justify-between">
+            <Link href="/dashboard" className="flex items-center gap-2 text-xl font-bold tracking-tight text-[var(--text)]">
+              <span className="mono rounded-lg bg-[var(--accent)] text-[var(--bg)] text-sm px-2 py-1">/x</span> OSSX
             </Link>
-          ))}
-        </nav>
-        <div className="mt-8 pt-4 divider text-[12px] text-[var(--text-faint)]">
-          {session?.user?.login ? (
-            <div className="flex flex-col gap-2">
-              <span className="mono text-[var(--text-muted)]">
-                @{session.user.login}
-              </span>
-              <form
-                action={async () => {
-                  "use server";
-                  await signOut({ redirectTo: "/login" });
-                }}
-              >
-                <button
-                  type="submit"
-                  className="text-[12px] text-[var(--text-faint)] hover:text-[var(--text)]"
-                >
-                  Sign out
-                </button>
-              </form>
-            </div>
-          ) : (
-            <Link href="/login">Sign in</Link>
-          )}
+            <ThemeToggle />
+          </div>
+          <Navigation />
+          <div className="flex items-center justify-between gap-2 text-xs lg:mt-auto">
+            <Link href="/profile" className="mono truncate">@{session?.user?.login}</Link>
+            <form action={async () => {
+              "use server";
+              await signOut({ redirectTo: "/login" });
+            }}>
+              <button className="text-[var(--text-muted)] whitespace-nowrap">Sign out</button>
+            </form>
+          </div>
         </div>
       </aside>
-
-      <main className="min-w-0 px-5 py-5 lg:px-8 lg:py-6">{children}</main>
-
-      <aside className="hidden lg:block border-l border-[var(--border-subtle)] bg-[var(--bg-panel)] px-4 py-5">
-        {context || (
-          <div className="text-[12px] text-[var(--text-faint)] leading-relaxed">
-            Paste a repository or issue from the feed. Recommendations explain
-            why they appear. Analysis separates repository facts from inference.
-          </div>
-        )}
-      </aside>
+      <main className="min-w-0 mx-auto w-full max-w-6xl px-4 py-6 md:p-9">
+        {context && <aside className="mb-5">{context}</aside>}
+        {children}
+      </main>
     </div>
   );
 }

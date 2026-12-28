@@ -18,7 +18,7 @@ export default auth((req) => {
   }
 
   if (isLoggedIn && path === "/login") {
-    return NextResponse.redirect(new URL("/feed", req.nextUrl.origin));
+    return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
   }
 
   return NextResponse.next();

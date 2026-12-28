@@ -3,7 +3,7 @@ import { Octokit } from "@octokit/rest";
 export function createOctokit(token?: string | null) {
   return new Octokit({
     auth: token || process.env.GITHUB_TOKEN || undefined,
-    userAgent: "footing-oss-contributor",
+    userAgent: "OSSX-oss-contributor",
     request: {
       retries: 1,
     },
