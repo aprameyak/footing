@@ -67,7 +67,6 @@ export async function ingestRepository(
       hasIssueTemplates: readiness.issueTemplatesFound,
       setupFriction: readiness.setupFriction,
       lastFetchedAt: new Date(),
-      lastAnalyzedAt: new Date(),
       rawMetadata: {
         homepage: r.homepage,
         visibility: r.visibility,
@@ -86,7 +85,6 @@ export async function ingestRepository(
       hasIssueTemplates: readiness.issueTemplatesFound,
       setupFriction: readiness.setupFriction,
       lastFetchedAt: new Date(),
-      lastAnalyzedAt: new Date(),
       defaultBranch: r.default_branch,
     },
   });
@@ -251,6 +249,10 @@ export async function ingestRepository(
     opportunities.push({ opportunity, issue: dbIssue, labels });
   }
 
+  await prisma.repository.update({
+    where: { id: repository.id },
+    data: { lastAnalyzedAt: new Date() },
+  });
   return { repository, readiness, opportunities, bundle };
 }
 

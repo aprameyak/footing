@@ -71,6 +71,13 @@ export async function POST(req: Request) {
         { status: 504 }
       );
     }
+    const status = e instanceof Error && "status" in e ? e.status : undefined;
+    if (status === 429 || (status === 403 && e instanceof Error && /rate limit/i.test(e.message))) {
+      return NextResponse.json(
+        { error: "GitHub’s request limit was reached. Try again later." },
+        { status: 429 }
+      );
+    }
     return NextResponse.json(
       { error: "Could not analyze this repository. Check that it is public and try again." },
       { status: 502 }
@@ -98,11 +105,16 @@ export async function POST(req: Request) {
         token
       );
     } else {
-      const { repository } = await ingestRepository(
-        target.owner,
-        target.repo,
-        token
-      );
+      const recent = !token && await prisma.repository.findFirst({
+        where: {
+          fullName: target.owner + "/" + target.repo,
+          lastAnalyzedAt: { gte: new Date(Date.now() - 15 * 60_000) },
+          opportunities: { some: {} },
+        },
+        select: { id: true, fullName: true },
+      });
+      const repository = recent ||
+        (await ingestRepository(target.owner, target.repo, token)).repository;
       repositoryId = repository.id;
       fullName = repository.fullName;
     }
