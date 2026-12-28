@@ -10,6 +10,7 @@ export default async function LoginPage() {
   return (
     <Providers>
       <LoginForm
+        guestEnabled={process.env.ENABLE_GUEST_LOGIN === "true"}
         githubEnabled={Boolean(
           process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
         )}

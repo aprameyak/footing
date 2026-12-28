@@ -39,20 +39,17 @@ export async function POST(req: Request) {
 
   if (body.skills.length) {
     await prisma.userSkill.createMany({
-      data: body.skills.map((name) => ({ userId, name })),
-      skipDuplicates: true,
+      data: Array.from(new Set(body.skills)).map((name) => ({ userId, name })),
     });
   }
   if (body.learningGoals.length) {
     await prisma.userLearningGoal.createMany({
-      data: body.learningGoals.map((name) => ({ userId, name })),
-      skipDuplicates: true,
+      data: Array.from(new Set(body.learningGoals)).map((name) => ({ userId, name })),
     });
   }
   if (body.interests.length) {
     await prisma.userInterest.createMany({
-      data: body.interests.map((name) => ({ userId, name })),
-      skipDuplicates: true,
+      data: Array.from(new Set(body.interests)).map((name) => ({ userId, name })),
     });
   }
 

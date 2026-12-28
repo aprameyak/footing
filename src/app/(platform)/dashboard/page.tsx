@@ -22,7 +22,7 @@ export default async function Dashboard() {
   return (
     <div className="space-y-7">
       <header>
-        <p className="mono text-xs text-[var(--accent)] mb-2">@{user.login}</p>
+        <p className="mono text-xs text-[var(--accent)] mb-2">{user.githubId.startsWith("guest:") ? "Guest workspace" : "@" + user.login}</p>
         <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
       </header>
       <div className="grid grid-cols-3 gap-3">
@@ -37,6 +37,7 @@ export default async function Dashboard() {
           </Link>
         ))}
       </div>
+      <PasteInput />
       <div className="grid md:grid-cols-2 gap-4">
         <section className="panel rounded-xl p-5 flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Contribute</h2>
@@ -47,11 +48,10 @@ export default async function Dashboard() {
         </section>
         <section className="panel rounded-xl p-5 flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Maintain</h2>
-          <p className="text-[var(--text-muted)]">Review dependency alerts, spot unanswered requests and plan your next fix.</p>
+          <p className="text-[var(--text-muted)]">{user.githubId.startsWith("guest:") ? "Explore a sample queue of issues, pull requests and dependency alerts." : "Review dependency alerts, spot unanswered requests and plan your next fix."}</p>
           <Link prefetch={false} href="/app" className="mt-auto font-medium">Open repository triage →</Link>
         </section>
       </div>
-      {user.onboardedAt && <PasteInput />}
       <section>
         <h2 className="text-lg font-semibold mb-3">Continue working</h2>
         {recent.length ? recent.map(({ id, opportunity, currentStage, updatedAt }) => (

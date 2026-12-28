@@ -20,6 +20,7 @@ export async function ingestRepository(
 ) {
   const bundle = await fetchRepositoryBundle(owner, repo, token);
   const r = bundle.repo;
+  if (r.private) throw new Error("Only public repositories are supported");
   const pushedAt = r.pushed_at ? new Date(r.pushed_at) : null;
 
   const externalPrs = bundle.recentPulls.filter((p) => {
@@ -66,7 +67,6 @@ export async function ingestRepository(
       hasIssueTemplates: readiness.issueTemplatesFound,
       setupFriction: readiness.setupFriction,
       lastFetchedAt: new Date(),
-      lastAnalyzedAt: new Date(),
       rawMetadata: {
         homepage: r.homepage,
         visibility: r.visibility,
@@ -85,7 +85,6 @@ export async function ingestRepository(
       hasIssueTemplates: readiness.issueTemplatesFound,
       setupFriction: readiness.setupFriction,
       lastFetchedAt: new Date(),
-      lastAnalyzedAt: new Date(),
       defaultBranch: r.default_branch,
     },
   });
@@ -250,6 +249,10 @@ export async function ingestRepository(
     opportunities.push({ opportunity, issue: dbIssue, labels });
   }
 
+  await prisma.repository.update({
+    where: { id: repository.id },
+    data: { lastAnalyzedAt: new Date() },
+  });
   return { repository, readiness, opportunities, bundle };
 }
 
@@ -418,7 +421,7 @@ export async function rankOpportunitiesForUser(
       repoFullName: repository.fullName,
       updatedAt: opp.issue.updatedAtGithub,
       repoPushedAt: repository.pushedAt,
-      hasAssignee: opp.issue.assigneeLogins.length > 0,
+      hasAssignee: Array.isArray(opp.issue.assigneeLogins) && opp.issue.assigneeLogins.length > 0,
       hasLinkedActivePr,
       commentsCount: opp.issue.commentsCount,
       isArchived: repository.isArchived,
