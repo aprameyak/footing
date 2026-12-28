@@ -8,7 +8,7 @@ on:
       context:
         description: Area to generate issues for
         required: true
-        default: 'good-first-issue discovery UX, matching quality, and contributor docs'
+        default: 'issue discovery, maintainer triage and contributor onboarding'
       issue_count:
         description: Number of issues (1-5)
         required: true
@@ -20,9 +20,9 @@ permissions:
 
 jobs:
   generate:
-    uses: aprameyak/issue-generator/.github/workflows/generate.yml@main
+    uses: ./.github/workflows/generate.yml
     with:
-      context: ${{ github.event.inputs.context || 'good-first-issue discovery UX, matching quality, and contributor docs' }}
+      context: ${{ github.event.inputs.context || 'issue discovery, maintainer triage and contributor onboarding' }}
       issue_count: ${{ github.event.inputs.issue_count || '3' }}
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
