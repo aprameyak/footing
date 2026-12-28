@@ -23,19 +23,23 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "test": "tsx --test src/lib/*.test.ts",
-    "check": "pnpm test && pnpm lint && pnpm typecheck && pnpm build"
+    "check": "pnpm test && pnpm lint && pnpm typecheck && pnpm build",
+    "build:worker": "node scripts/d1.mjs && prisma generate --schema prisma/d1.prisma && NEXT_PUBLIC_DATABASE=d1 next build && opennextjs-cloudflare build --skipNextBuild",
+    "deploy": "pnpm build:worker && wrangler deploy"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
-    "@prisma/client": "5.22.0",
+    "@prisma/client": "6.19.3",
     "next": "16.4.5",
     "next-auth": "5.0.0-beta.32",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "^4.6.6"
+    "zod": "^4.6.6",
+    "@prisma/adapter-d1": "6.19.3",
+    "@opennextjs/cloudflare": "1.20.16"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -44,10 +48,11 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.4",
-    "prisma": "5.22.0",
+    "prisma": "6.19.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.157.0"
   },
   "packageManager": "pnpm@10.34.1"
 }

@@ -71,8 +71,10 @@ export async function POST(req: Request) {
         { status: 504 }
       );
     }
-    const message = e instanceof Error ? e.message : "Failed to analyze";
-    return NextResponse.json({ error: message }, { status: 502 });
+    return NextResponse.json(
+      { error: "Could not analyze this repository. Check that it is public and try again." },
+      { status: 502 }
+    );
   }
 
   async function analyzeInput() {

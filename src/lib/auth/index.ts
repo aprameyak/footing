@@ -27,6 +27,24 @@ function devLoginAllowed() {
   );
 }
 
+if (process.env.ENABLE_GUEST_LOGIN === "true") {
+  providers.push(
+    Credentials({
+      id: "guest",
+      name: "Guest",
+      credentials: {},
+      async authorize() {
+        const id = crypto.randomUUID();
+        const login = "guest-" + id.slice(0, 8);
+        const user = await prisma.user.create({
+          data: { githubId: "guest:" + id, login, name: login },
+        });
+        return { id: user.id, name: user.login };
+      },
+    })
+  );
+}
+
 if (devLoginAllowed()) {
   providers.push(
     Credentials({
@@ -119,7 +137,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.login = dbUser.login;
         return token;
       }
-      if (account?.provider === "dev-login" && user?.id) {
+      if ((account?.provider === "dev-login" || account?.provider === "guest") && user?.id) {
         token.userId = user.id;
         token.login = user.name || "devuser";
         return token;

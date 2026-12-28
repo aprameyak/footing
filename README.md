@@ -4,8 +4,8 @@ OSSX brings contribution workspaces and maintainer triage into one dashboard. It
 
 ## How you use it
 
-1. Sign in with GitHub (or the local dev login) and fill in onboarding: what you work with, what you want to learn, what kinds of software interest you, repos you like, and a challenge preference (comfortable, stretch, or challenge).
-2. On the feed, paste `owner/repo` or a full issue URL such as `github.com/owner/repo/issues/123`, or pick a starter repo such as `vercel/next.js` or `withastro/astro`.
+1. Open [OSSX](https://ossx.aprameyakannan.com) and continue as a guest. Signing out ends access to guest work. GitHub sign-in is available when OAuth is configured.
+2. Paste `owner/repo` or a public GitHub issue URL on the dashboard. Optionally choose skills, learning goals and a challenge level to personalize matches.
 3. OSSX ingests the repo and its open issues, ranks them for you, and lists the reasons for each match, both for and against.
 4. Open an issue to investigate it: a summary, what the maintainer asked for, difficulty estimates with an explanation, viability signals, suggested files to start from, and reproduce steps. Inferred items are labeled as inferred.
 5. Start a contribution to get a workspace with seven stages: understand, setup, reproduce, investigate, implement, verify, submit.
@@ -22,7 +22,7 @@ Issue matching is deterministic. Only the optional issue drafting tool uses Gemi
 
 ## Maintain repositories
 
-Start at `/dashboard` and open **Repository triage**. Sign in with GitHub to rank public repositories by outstanding work, response time, dependency alerts and activity. Local dev accounts see a sample queue. Watch or snooze a repository, inspect its score history, or open it in Find issues. Contributor preferences are optional for maintainers.
+Start at `/dashboard` and open **Repository triage**. Sign in with GitHub to rank public repositories by outstanding work, response time, dependency alerts and activity. Guests and local dev accounts see a sample queue. Watch or snooze a repository, inspect its score history, or open it in Find issues. Contributor preferences are optional for maintainers.
 
 - Normal sign-in requests profile and email access. Triage offers a separate authorization step for organization membership, public issue creation and security alerts. Publishing an issue requires confirmation.
 - Set `GEMINI_API_KEY` for issue drafting, or `RESEND_API_KEY` and `RESEND_FROM` for optional digest emails.
@@ -83,3 +83,9 @@ MIT, see [LICENSE](LICENSE).
 ## Issue Generator
 
 The [Issue Generator workflow](.github/workflows/issues.yml) runs on Mondays and can be started from Actions. It calls the [local reusable workflow](.github/workflows/generate.yml) ported from [issue-generator](https://github.com/aprameyak/issue-generator). Set the GitHub Actions secret `GEMINI_API_KEY` to enable it. A run sends the focus area, tracked file names, short source samples, README excerpt and open issue titles to Gemini. It can publish up to five issues, checks for duplicate titles and restricts labels. This is separate from individual drafts in the triage UI, which require confirmation.
+
+## Cloudflare Workers
+
+The production Worker uses D1. Local development uses PostgreSQL. Set `AUTH_SECRET` with `pnpm exec wrangler secret put AUTH_SECRET`. Guest access is controlled by `ENABLE_GUEST_LOGIN`. For GitHub login, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` as Worker secrets and register `https://ossx.aprameyakannan.com/api/auth/callback/github` with GitHub.
+
+Run `pnpm build:worker` to generate the SQLite client and build with OpenNext. Apply pending migrations with `pnpm exec wrangler d1 migrations apply ossx-db --remote` before `pnpm exec wrangler deploy`. Run `pnpm exec prisma generate` to switch back to PostgreSQL locally.

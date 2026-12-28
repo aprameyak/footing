@@ -20,6 +20,7 @@ export async function ingestRepository(
 ) {
   const bundle = await fetchRepositoryBundle(owner, repo, token);
   const r = bundle.repo;
+  if (r.private) throw new Error("Only public repositories are supported");
   const pushedAt = r.pushed_at ? new Date(r.pushed_at) : null;
 
   const externalPrs = bundle.recentPulls.filter((p) => {
@@ -418,7 +419,7 @@ export async function rankOpportunitiesForUser(
       repoFullName: repository.fullName,
       updatedAt: opp.issue.updatedAtGithub,
       repoPushedAt: repository.pushedAt,
-      hasAssignee: opp.issue.assigneeLogins.length > 0,
+      hasAssignee: Array.isArray(opp.issue.assigneeLogins) && opp.issue.assigneeLogins.length > 0,
       hasLinkedActivePr,
       commentsCount: opp.issue.commentsCount,
       isArchived: repository.isArchived,
