@@ -330,7 +330,7 @@ export function Workspace({ data }: { data: ContributionPayload }) {
               in the repository.
             </p>
             <p className="text-[12px] text-[var(--text-faint)]">
-              footing will not generate a full patch. That is intentional.
+              OSSX will not generate a full patch. That is intentional.
             </p>
             <button
               type="button"

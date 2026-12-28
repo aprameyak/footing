@@ -5,7 +5,7 @@ import { LoginForm } from "@/components/auth/LoginForm";
 
 export default async function LoginPage() {
   const session = await auth();
-  if (session?.user?.id) redirect("/feed");
+  if (session?.user?.id) redirect("/dashboard");
 
   return (
     <Providers>

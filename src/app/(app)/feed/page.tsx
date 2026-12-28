@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 export default async function FeedPage({
   searchParams,
 }: {
-  searchParams: Promise<{ repo?: string }>;
+  searchParams: Promise<{ repo?: string; analyze?: string }>;
 }) {
   const { user } = await requireUser();
   const sp = await searchParams;
@@ -87,7 +87,7 @@ export default async function FeedPage({
         </p>
       </div>
 
-      <PasteInput />
+      <PasteInput key={sp.analyze} initial={sp.analyze} />
 
       {sp.repo && (
         <div className="mb-4 text-[12px] text-[var(--text-faint)] mono">

@@ -1,8 +1,8 @@
 {
-  "name": "footing",
+  "name": "ossx",
   "version": "0.1.0",
   "private": true,
-  "description": "Find realistic open-source work and get through setup, investigation, and a useful PR",
+  "description": "Find open-source issues, track contributions and triage repositories.",
   "license": "MIT",
   "pnpm": {
     "ignoredBuiltDependencies": [
@@ -21,7 +21,9 @@
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test": "tsx --test src/lib/*.test.ts",
+    "check": "pnpm test && pnpm lint && pnpm typecheck && pnpm build"
   },
   "engines": {
     "node": ">=20"
@@ -44,6 +46,7 @@
     "eslint-config-next": "16.4.4",
     "prisma": "5.22.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "packageManager": "pnpm@10.34.1"
