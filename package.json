@@ -10,7 +10,13 @@
       "unrs-resolver"
     ],
     "overrides": {
-      "minimatch@^10.0.0": "^11.0.1"
+      "minimatch@^10.0.0": "^11.0.1",
+      "glob@>=9 <15": "^14.0.6",
+      "effect@3": "^3.22.1",
+      "deepmerge-ts@7": "^8.0.0",
+      "ws@8": "^8.23.0",
+      "terser@5": "^5.51.3",
+      "semver@6": "^6.3.2"
     }
   },
   "scripts": {
