@@ -13,7 +13,16 @@ pnpm check
 
 Fill `.env` only as needed. Never commit secrets.
 
-For GitHub login, create an OAuth App (callback `/api/auth/callback/github`) and set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and `AUTH_SECRET`. Re-auth after scope changes (`security_events` for Dependabot, `read:org` for org membership repos, `user:email` for digest).
+### GitHub login on localhost
+
+1. Open [New OAuth App](https://github.com/settings/applications/new) and name the app OSSX Local.
+2. Set the homepage to `http://localhost:3000` and the authorization callback URL to `http://localhost:3000/api/auth/callback/github`.
+3. Register the app, generate a client secret and put the credentials in `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env`. Generate a separate `AUTH_SECRET` with `openssl rand -base64 32`.
+4. Restart `pnpm dev` and sign in with GitHub.
+
+Re-auth after scope changes (`security_events` for Dependabot, `read:org` for org membership repos, `user:email` for digest).
+
+### Optional integrations
 
 Optional load flags: `OSSX_LOAD_RESPONSE_DAYS` (default 7) and `OSSX_LOAD_BACKLOG` (default 50). The triage UI can override these locally.
 

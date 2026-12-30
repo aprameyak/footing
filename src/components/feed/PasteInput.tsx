@@ -10,7 +10,7 @@ export function PasteInput({ initial = "" }: { initial?: string }) {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const invalid = input.trim() !== "" && !parseGitHubInput(input);
+  const invalid = input !== "" && !parseGitHubInput(input);
 
   function clear() {
     setInput("");
@@ -20,6 +20,7 @@ export function PasteInput({ initial = "" }: { initial?: string }) {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading || !input.trim() || invalid) return;
     setLoading(true);
     setError(null);
     try {
@@ -61,7 +62,10 @@ export function PasteInput({ initial = "" }: { initial?: string }) {
           id="repo-input"
           ref={inputRef}
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => {
+            setInput(e.target.value);
+            setError(null);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Escape") clear();
           }}
@@ -82,7 +86,7 @@ export function PasteInput({ initial = "" }: { initial?: string }) {
         )}
         <button
           type="submit"
-          disabled={loading || !input.trim()}
+          disabled={loading || !input.trim() || invalid}
           className="px-3 py-2 text-[13px] bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)] disabled:opacity-40 hover:border-[var(--accent-dim)]"
         >
           {loading ? "Analyzing…" : "Analyze"}
