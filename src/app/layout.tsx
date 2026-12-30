@@ -15,6 +15,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "OSSX · Open source dashboard",
   description:
     "Find open-source issues, track contributions and triage repositories.",
