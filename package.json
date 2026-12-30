@@ -39,14 +39,14 @@
   "dependencies": {
     "@aprameyakannan/llm-load-balancer": "^1.7.0",
     "@octokit/rest": "^22.0.1",
-    "@opennextjs/cloudflare": "1.20.16",
-    "@prisma/adapter-d1": "6.19.3",
     "@prisma/client": "6.19.3",
     "next": "16.4.5",
     "next-auth": "5.0.0-beta.32",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "^4.6.6"
+    "zod": "^4.6.6",
+    "@prisma/adapter-d1": "6.19.3",
+    "@opennextjs/cloudflare": "1.20.16"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
