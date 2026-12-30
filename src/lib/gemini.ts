@@ -1,3 +1,5 @@
+import { createLLMBalancer } from "@aprameyakannan/llm-load-balancer";
+
 export function geminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY);
 }
@@ -23,31 +25,14 @@ export async function generateIssueDraft(input: {
     `critical ${input.critical}`,
   ].join("\n");
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(key)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2 },
-      }),
-      cache: "no-store",
-    },
-  );
+  const llm = createLLMBalancer({
+    strategy: "failover",
+    providers: [{ name: "gemini", apiKey: key, model: "gemini-3.8-flash" }],
+  });
 
-  if (!res.ok) {
-    throw new Error(`Gemini failed: ${res.status}`);
-  }
+  const response = await llm.request({ prompt, temperature: 0.2 });
 
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const text =
-    data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ??
-    "";
-
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  const jsonMatch = response.content.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {
     throw new Error("Gemini returned no JSON");
   }
