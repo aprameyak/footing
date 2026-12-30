@@ -9,7 +9,7 @@ export async function GET(
 ) {
   const { owner, name } = await ctx.params;
   if (!isSafeRepoPath(owner, name)) {
-    return new Response("Not found", { status: 404 });
+    return new Response("Invalid repository path", { status: 400 });
   }
 
   const scores = await scorePublicRepo(owner, name);

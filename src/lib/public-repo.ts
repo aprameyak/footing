@@ -5,10 +5,17 @@ import { scoreRepo } from "./score-repo";
 import type { RepoScores } from "./types";
 import { hitsToCounts } from "./vuln-hits";
 
-const NAME_RE = /^[A-Za-z0-9_.-]+$/;
+const OWNER_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+const NAME_RE = /^[A-Za-z0-9_.-]{1,100}$/;
 
 export function isSafeRepoPath(owner: string, name: string): boolean {
-  return NAME_RE.test(owner) && NAME_RE.test(name);
+  return (
+    owner.length <= 39 &&
+    OWNER_RE.test(owner) &&
+    NAME_RE.test(name) &&
+    name !== "." &&
+    name !== ".."
+  );
 }
 
 async function fetchRaw(
