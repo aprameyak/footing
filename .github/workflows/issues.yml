@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   generate:
-    uses: ./.github/workflows/generate.yml
+    uses: aprameyak/issue-generator/.github/workflows/generate.yml@main
     with:
       context: ${{ github.event.inputs.context || 'issue discovery, maintainer triage and contributor onboarding' }}
       issue_count: ${{ github.event.inputs.issue_count || '3' }}
