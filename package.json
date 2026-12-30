@@ -17,6 +17,9 @@
       "ws@8": "^8.23.0",
       "terser@5": "^5.51.3",
       "semver@6": "^6.3.2"
+    },
+    "patchedDependencies": {
+      "@aprameyakannan/llm-load-balancer@1.7.0": "patches/@aprameyakannan__llm-load-balancer@1.7.0.patch"
     }
   },
   "scripts": {
@@ -37,6 +40,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@aprameyakannan/llm-load-balancer": "^1.7.0",
     "@octokit/rest": "^22.0.1",
     "@prisma/client": "6.19.3",
     "next": "16.4.5",

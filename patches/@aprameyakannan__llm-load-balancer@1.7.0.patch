@@ -1,0 +1,21 @@
+diff --git a/dist/providers.js b/dist/providers.js
+index 19f3f05a118e191d15e419fabce678db8977e323..48191a2949cfc953994fc08f215fe44f8406925a 100644
+--- a/dist/providers.js
++++ b/dist/providers.js
+@@ -119,9 +119,14 @@ class GeminiProvider extends BaseProvider {
+                     'x-goog-api-key': this.config.apiKey,
+                 },
+             });
+-            const candidate = response.data.candidates[0];
++            const candidate = response.data.candidates?.[0];
++            const parts = candidate?.content?.parts ?? [];
++            const content = parts.filter(part => !part.thought && typeof part.text === 'string')
++                .map(part => part.text).join('');
++            if (!content)
++                throw new types_1.LLMError('Missing Gemini response text', this.config.name);
+             return {
+-                content: candidate.content.parts[0].text,
++                content,
+                 usage: {
+                     promptTokens: response.data.usageMetadata?.promptTokenCount || 0,
+                     completionTokens: response.data.usageMetadata?.candidatesTokenCount || 0,
