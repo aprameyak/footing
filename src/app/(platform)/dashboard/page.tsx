@@ -1,3 +1,4 @@
+import { Milestones } from "@/components/milestones";
 import Link from "next/link";
 import { PasteInput } from "@/components/feed/PasteInput";
 import { requireUser } from "@/lib/auth/session";
@@ -38,6 +39,7 @@ export default async function Dashboard() {
         ))}
       </div>
       <PasteInput />
+      <Milestones login={/^\d+$/.test(user.githubId) ? user.login : undefined} />
       <div className="grid md:grid-cols-2 gap-4">
         <section className="panel rounded-xl p-5 flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Contribute</h2>
