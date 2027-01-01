@@ -35,7 +35,3 @@ export async function getFleet(
 export function invalidateFleet(accessToken: string): void {
   store.delete(keyFor(accessToken));
 }
-
-export function clearFleetCache(): void {
-  store.clear();
-}
