@@ -82,7 +82,7 @@ MIT, see [LICENSE](LICENSE).
 
 ## Issue Generator
 
-The [Issue Generator workflow](.github/workflows/issues.yml) runs on Mondays and can be started from Actions. It calls the [local reusable workflow](.github/workflows/generate.yml) ported from [issue-generator](https://github.com/aprameyak/issue-generator). Set the GitHub Actions secret `GEMINI_API_KEY` to enable it. A run sends the focus area, tracked file names, short source samples, README excerpt and open issue titles to Gemini. It can publish up to five issues, checks for duplicate titles and restricts labels. This is separate from individual drafts in the triage UI, which require confirmation.
+The [Issue Generator workflow](.github/workflows/issues.yml) runs on Mondays and can be started from Actions. It calls the reusable workflow in [issue-generator](https://github.com/aprameyak/issue-generator). Set the GitHub Actions secret `GEMINI_API_KEY` to enable it. A run sends the focus area, tracked file names, short source samples, README excerpt and open issue titles to Gemini. It can publish up to five issues, checks for duplicate titles and restricts labels. This is separate from individual drafts in the triage UI, which require confirmation.
 
 ## Cloudflare Workers
 
